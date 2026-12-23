@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="img/flowers.png" type="image/x-icon">
+  <title>for jessie j</title>
+  <style>
+    *,
+    *::after,
+    *::before {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --warm-1: #fff7e6;
+      --warm-2: #fbe4bb;
+      --warm-3: #eec891;
+      --warm-4: #cf9c5c;
+      --ink: #6b4a22;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      background: radial-gradient(130% 100% at 50% 28%, #2a5585 0%, #17345f 42%, #0c1f3e 76%, #081428 100%);
+      font-family: "Cormorant Garamond", "Didot", "Georgia", serif;
+    }
+
+    .glow {
+      position: fixed;
+      left: 50%;
+      top: 38%;
+      width: 90vmin;
+      height: 90vmin;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(255, 244, 198, 0.30) 0%, rgba(255, 226, 158, 0.10) 45%, rgba(255, 226, 158, 0) 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bokeh {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bokeh span {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(8px);
+      background: radial-gradient(circle, rgba(255, 222, 130, 0.6) 0%, rgba(255, 207, 99, 0) 70%);
+      animation: drift 14s ease-in-out infinite;
+    }
+
+    .bokeh span:nth-child(1) {
+      width: 90px;
+      height: 90px;
+      left: 14%;
+      top: 62%;
+      animation-duration: 16s;
+    }
+
+    .bokeh span:nth-child(2) {
+      width: 60px;
+      height: 60px;
+      left: 78%;
+      top: 70%;
+      animation-duration: 19s;
+      animation-delay: -4s;
+    }
+
+    .bokeh span:nth-child(3) {
+      width: 120px;
+      height: 120px;
+      left: 30%;
+      top: 24%;
+      animation-duration: 22s;
+      animation-delay: -8s;
+    }
+
+    .bokeh span:nth-child(4) {
+      width: 50px;
+      height: 50px;
+      left: 65%;
+      top: 30%;
+      animation-duration: 17s;
+      animation-delay: -2s;
+    }
+
+    .bokeh span:nth-child(5) {
+      width: 80px;
+      height: 80px;
+      left: 50%;
+      top: 80%;
+      animation-duration: 20s;
+      animation-delay: -6s;
+    }
+
+    .bokeh span:nth-child(6) {
+      width: 40px;
+      height: 40px;
+      left: 88%;
+      top: 45%;
+      animation-duration: 15s;
+      animation-delay: -3s;
+    }
+
+    @keyframes drift {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1);
+        opacity: 0.5;
+      }
+
+      50% {
+        transform: translate(14px, -34px) scale(1.15);
+        opacity: 0.85;
+      }
+    }
+
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(120% 96% at 50% 32%, transparent 44%, rgba(3, 10, 24, 0.58) 100%);
+      mix-blend-mode: multiply;
+    }
+
+    .caption {
+      position: fixed;
+      bottom: clamp(40px, 8vh, 92px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      color: #f3e7c0;
+      font-size: clamp(1.4rem, 1rem + 2vw, 2.6rem);
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      font-weight: 500;
+      text-indent: 0.42em;
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .caption {
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg id="sky" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"></svg>
+
+  <div class="glow" aria-hidden="true"></div>
+  <div class="bokeh" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <svg id="stage" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"
+    aria-label="A blooming bouquet of yellow chrysanthemums"></svg>
+
+  <div class="vignette" aria-hidden="true"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script>
+    /* ============================================================
+       Bouquet Chrysanthemum — 2D Painterly (SVG + GSAP)
+       ============================================================ */
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const stage = document.getElementById('stage');
+    const sky = document.getElementById('sky');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // tampilkan pesan/diagnostik di layar
+    function showMsg(text) {
+      let box = document.getElementById('diag');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'diag';
+        box.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:9;max-width:80vw;' +
+          'font:13px/1.5 system-ui,sans-serif;color:#7a2a00;background:rgba(255,250,240,.92);' +
+          'border:1px solid #e6c98f;border-radius:8px;padding:8px 12px;white-space:pre-wrap';
+        document.body.appendChild(box);
+      }
+      box.textContent += (box.textContent ? '\n' : '') + text;
+    }
+    window.addEventListener('error', (e) => showMsg('JS error: ' + e.message));
+
+    const LIGHT = (() => { const x = -0.55, y = -0.83; const m = Math.hypot(x, y); return { x: x / m, y: y / m }; })();
+
+    function el(name, attrs) {
+      const e = document.createElementNS(SVGNS, name);
+      if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    }
+
+    function rng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function buildDefs() {
+      const defs = el('defs');
+      const grads = {
+        gPale: ['#C8870E', '#FFF6CE', '#F2D277'],
+        gGold: ['#A85F00', '#FFDC55', '#F4BE3C'],
+        gAmber: ['#8E3D02', '#FFB833', '#EE9A18'],
+        gDeep: ['#5E2300', '#F08410', '#C25E06'],
+      };
+      for (const id in grads) {
+        const [b, m, t] = grads[id];
+        const g = el('linearGradient', { id, x1: '0', y1: '1', x2: '0', y2: '0' });
+        g.appendChild(el('stop', { offset: '0', 'stop-color': b }));
+        g.appendChild(el('stop', { offset: '0.60', 'stop-color': m }));
+        g.appendChild(el('stop', { offset: '1', 'stop-color': t }));
+        defs.appendChild(g);
+      }
+      const ao = el('radialGradient', { id: 'gAO', cx: '0.5', cy: '0.5', r: '0.5' });
+      ao.appendChild(el('stop', { offset: '0', 'stop-color': '#3a1600', 'stop-opacity': '0.80' }));
+      ao.appendChild(el('stop', { offset: '0.55', 'stop-color': '#3a1600', 'stop-opacity': '0.30' }));
+      ao.appendChild(el('stop', { offset: '1', 'stop-color': '#3a1600', 'stop-opacity': '0' }));
+      defs.appendChild(ao);
+
+      const rim = el('radialGradient', { id: 'gRim', cx: '0.36', cy: '0.30', r: '0.62' });
+      rim.appendChild(el('stop', { offset: '0', 'stop-color': '#FFFBE6', 'stop-opacity': '0.55' }));
+      rim.appendChild(el('stop', { offset: '0.4', 'stop-color': '#FFFBE6', 'stop-opacity': '0.10' }));
+      rim.appendChild(el('stop', { offset: '1', 'stop-color': '#FFFBE6', 'stop-opacity': '0' }));
+      defs.appendChild(rim);
+
+      const halo = el('radialGradient', { id: 'gHalo', cx: '0.5', cy: '0.5', r: '0.5' });
+      halo.appendChild(el('stop', { offset: '0', 'stop-color': '#6b2e00', 'stop-opacity': '0.45' }));
+      halo.appendChild(el('stop', { offset: '1', 'stop-color': '#6b2e00', 'stop-opacity': '0' }));
+      defs.appendChild(halo);
+
+      const disk = el('radialGradient', { id: 'gDisk', cx: '0.42', cy: '0.38', r: '0.66' });
+      disk.appendChild(el('stop', { offset: '0', 'stop-color': '#E89A12' }));
+      disk.appendChild(el('stop', { offset: '0.5', 'stop-color': '#A6500A' }));
+      disk.appendChild(el('stop', { offset: '1', 'stop-color': '#6E2E00' }));
+      defs.appendChild(disk);
+
+      const stem = el('linearGradient', { id: 'gStem', x1: '0', y1: '0', x2: '1', y2: '0' });
+      stem.appendChild(el('stop', { offset: '0', 'stop-color': '#14470F' }));
+      stem.appendChild(el('stop', { offset: '0.42', 'stop-color': '#54AE33' }));
+      stem.appendChild(el('stop', { offset: '0.6', 'stop-color': '#3C8F26' }));
+      stem.appendChild(el('stop', { offset: '1', 'stop-color': '#14470F' }));
+      defs.appendChild(stem);
+
+      const leaf = el('linearGradient', { id: 'gLeaf', x1: '0', y1: '0', x2: '1', y2: '1' });
+      leaf.appendChild(el('stop', { offset: '0', 'stop-color': '#5BB838' }));
+      leaf.appendChild(el('stop', { offset: '0.5', 'stop-color': '#2E7E1C' }));
+      leaf.appendChild(el('stop', { offset: '1', 'stop-color': '#163F0E' }));
+      defs.appendChild(leaf);
+
+      const f = el('filter', { id: 'fSoft', x: '-35%', y: '-35%', width: '170%', height: '170%' });
+      f.appendChild(el('feDropShadow', { dx: '0', dy: '10', stdDeviation: '12', 'flood-color': '#5a3408', 'flood-opacity': '0.32' }));
+      defs.appendChild(f);
+
+      const fb = el('filter', { id: 'fBlur', x: '-50%', y: '-50%', width: '200%', height: '200%' });
+      fb.appendChild(el('feGaussianBlur', { stdDeviation: '18' }));
+      defs.appendChild(fb);
+
+      // ── Van Gogh: langit, bintang, bulan ──
+      const sky = el('linearGradient', { id: 'gSky', x1: '0', y1: '0', x2: '0', y2: '1' });
+      [['0', '#2a5585'], ['0.4', '#17345f'], ['0.74', '#0c1f3e'], ['1', '#081428']]
+        .forEach((s) => sky.appendChild(el('stop', { offset: s[0], 'stop-color': s[1] })));
+      defs.appendChild(sky);
+
+      const star = el('radialGradient', { id: 'gStar', cx: '0.5', cy: '0.5', r: '0.5' });
+      star.appendChild(el('stop', { offset: '0', 'stop-color': '#FFF6BE', 'stop-opacity': '0.95' }));
+      star.appendChild(el('stop', { offset: '0.4', 'stop-color': '#FBE08A', 'stop-opacity': '0.45' }));
+      star.appendChild(el('stop', { offset: '1', 'stop-color': '#FBE08A', 'stop-opacity': '0' }));
+      defs.appendChild(star);
+
+      const moon = el('radialGradient', { id: 'gMoon', cx: '0.5', cy: '0.5', r: '0.5' });
+      moon.appendChild(el('stop', { offset: '0', 'stop-color': '#FFF3C0', 'stop-opacity': '0.9' }));
+      moon.appendChild(el('stop', { offset: '0.5', 'stop-color': '#F4DE8A', 'stop-opacity': '0.35' }));
+      moon.appendChild(el('stop', { offset: '1', 'stop-color': '#F4DE8A', 'stop-opacity': '0' }));
+      defs.appendChild(moon);
+
+      const fsw = el('filter', { id: 'fSwirl', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+      fsw.appendChild(el('feGaussianBlur', { stdDeviation: '1.4' }));
+      defs.appendChild(fsw);
+
+      stage.appendChild(defs);
+    }
+
+    function petalPath(len, wid, curl) {
+      const t = curl;
+      return `M0,0 ` +
+        `C ${-wid},${-len * 0.22} ${-wid * 0.95},${-len * 0.60} ${-wid * 0.42 + t},${-len * 0.9} ` +
+        `C ${-wid * 0.16 + t},${-len * 0.99} ${wid * 0.16 + t},${-len * 0.99} ${wid * 0.42 + t},${-len * 0.9} ` +
+        `C ${wid * 0.95},${-len * 0.60} ${wid},${-len * 0.22} 0,0 Z`;
+    }
+
+    function petalLight(angDeg) {
+      const a = angDeg * Math.PI / 180;
+      const dx = Math.sin(a), dy = -Math.cos(a);
+      return dx * LIGHT.x + dy * LIGHT.y;
+    }
+
+    const RING_DEF = [
+      { n: 30, len: 158, wid: 16, zone: 'gPale', curl: -8 },
+      { n: 27, len: 140, wid: 16, zone: 'gPale', curl: -5 },
+      { n: 24, len: 122, wid: 15, zone: 'gGold', curl: -2 },
+      { n: 21, len: 104, wid: 15, zone: 'gGold', curl: 1 },
+      { n: 18, len: 85, wid: 14, zone: 'gAmber', curl: 4 },
+      { n: 15, len: 66, wid: 13, zone: 'gAmber', curl: 6 },
+      { n: 11, len: 48, wid: 12, zone: 'gDeep', curl: 8 },
+      { n: 8, len: 32, wid: 11, zone: 'gDeep', curl: 9 },
+    ];
+
+    function buildHead(seed) {
+      const r = rng(seed);
+      const head = el('g', { class: 'head', filter: 'url(#fSoft)' });
+      const rings = [];
+      head.appendChild(el('circle', { cx: 0, cy: 6, r: 196, fill: 'url(#gHalo)' }));
+
+      RING_DEF.forEach((def, ri) => {
+        const ring = el('g', { class: 'ring' });
+        const count = Math.max(5, def.n + Math.round((r() - 0.5) * 4));
+        const rot0 = r() * 360;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * 360 + rot0 + ri * 6 + (r() - 0.5) * 7;
+          const len = def.len * (0.90 + r() * 0.18);
+          const wid = def.wid * (0.88 + r() * 0.22);
+          const curl = def.curl + (r() - 0.5) * 3;
+          const d = petalPath(len, wid, curl);
+          const lf = petalLight(ang);
+          const g = el('g', { transform: `rotate(${ang.toFixed(2)})` });
+          g.appendChild(el('path', { d, fill: `url(#${def.zone})` }));
+          if (lf > 0.04) {
+            g.appendChild(el('path', { d, fill: '#FFFBEA', opacity: Math.min(0.42, lf * 0.46).toFixed(3) }));
+          } else if (lf < -0.04) {
+            g.appendChild(el('path', { d, fill: '#261100', opacity: Math.min(0.50, -lf * 0.5).toFixed(3) }));
+          }
+          ring.appendChild(g);
+        }
+        rings.push(ring);
+        head.appendChild(ring);
+      });
+
+      head.appendChild(el('circle', { cx: 0, cy: 0, r: 96, fill: 'url(#gAO)' }));
+      head.appendChild(el('circle', { cx: 0, cy: 0, r: 24, fill: 'url(#gDisk)' }));
+      for (let i = 0; i < 30; i++) {
+        const a = r() * Math.PI * 2;
+        const rad = r() * 19;
+        const cx = Math.cos(a) * rad, cy = Math.sin(a) * rad;
+        const lf = (cx * LIGHT.x + cy * LIGHT.y) / 19;
+        const col = lf < 0 ? '#FFD25A' : '#B5610C';
+        head.appendChild(el('circle', { cx: cx.toFixed(1), cy: cy.toFixed(1), r: (1.3 + r() * 1.7).toFixed(1), fill: col, opacity: '0.92' }));
+      }
+      head.appendChild(el('circle', { cx: 0, cy: 0, r: 188, fill: 'url(#gRim)' }));
+      return { head, rings };
+    }
+
+    function leafPath(L, W) {
+      return `M0,0 C ${L * 0.28},${-W} ${L * 0.72},${-W * 0.7} ${L},0 ` +
+        `C ${L * 0.72},${W * 0.7} ${L * 0.28},${W} 0,0 Z`;
+    }
+
+    function cubic(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      return {
+        x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x,
+        y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y,
+      };
+    }
+    function cubicTangent(p0, p1, p2, p3, t) {
+      const u = 1 - t;
+      const x = 3 * u * u * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * t * t * (p3.x - p2.x);
+      const y = 3 * u * u * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * t * t * (p3.y - p2.y);
+      return Math.atan2(y, x) * 180 / Math.PI;
+    }
+
+    const BASE = { x: 500, y: 980 };
+
+    function buildPlant(cfg) {
+      const plant = el('g', { class: 'plant' });
+      const r = rng(cfg.seed * 97 + 3);
+      const p0 = BASE;
+      const p3 = { x: cfg.hx, y: cfg.hy };
+      const p1 = { x: BASE.x + (cfg.hx - BASE.x) * 0.10, y: BASE.y - (BASE.y - cfg.hy) * 0.48 };
+      const p2 = { x: cfg.hx, y: cfg.hy + (BASE.y - cfg.hy) * 0.26 };
+
+      const d = `M ${p0.x} ${p0.y} C ${p1.x} ${p1.y}, ${p2.x} ${p2.y}, ${p3.x} ${p3.y}`;
+      const stem = el('path', {
+        class: 'stem', d, fill: 'none', stroke: 'url(#gStem)',
+        'stroke-width': (9 * cfg.scale).toFixed(1), 'stroke-linecap': 'round', pathLength: 1,
+      });
+      plant.appendChild(stem);
+
+      const leaves = [];
+      [{ t: 0.46, s: 1.0, side: 1 }, { t: 0.64, s: 0.85, side: -1 }, { t: 0.30, s: 0.7, side: -1 }]
+        .forEach((ld) => {
+          const pt = cubic(p0, p1, p2, p3, ld.t);
+          const tang = cubicTangent(p0, p1, p2, p3, ld.t);
+          const ang = tang + ld.side * (52 + r() * 16);
+          const pos = el('g', { transform: `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)}) rotate(${ang.toFixed(1)})` });
+          const grow = el('g', { class: 'leaf-grow' });
+          const Lsz = (82 + r() * 26) * cfg.scale * ld.s;
+          const Wsz = (26 + r() * 8) * cfg.scale * ld.s;
+          grow.appendChild(el('path', { d: leafPath(Lsz, Wsz), fill: 'url(#gLeaf)' }));
+          grow.appendChild(el('path', { d: `M0,0 L ${Lsz.toFixed(1)},0`, stroke: '#14430c', 'stroke-width': 1.4, fill: 'none', opacity: 0.35 }));
+          pos.appendChild(grow);
+          plant.appendChild(pos);
+          leaves.push(grow);
+        });
+
+      const flower = el('g', { class: 'flower', transform: `translate(${cfg.hx},${cfg.hy}) scale(${cfg.scale})` });
+
+      const calyx = el('g', { class: 'calyx' });
+      for (let i = 0; i < 6; i++) {
+        const a = -90 + (i - 2.5) * 24;
+        const g = el('g', { transform: `rotate(${a})` });
+        g.appendChild(el('path', { d: petalPath(36, 9, 0), fill: 'url(#gLeaf)', transform: 'scale(1,-1)' }));
+        calyx.appendChild(g);
+      }
+      flower.appendChild(calyx);
+
+      const bud = el('g', { class: 'bud' });
+      bud.appendChild(el('ellipse', { cx: 0, cy: -8, rx: 18, ry: 25, fill: '#5C8A2A' }));
+      bud.appendChild(el('ellipse', { cx: -4, cy: -12, rx: 11, ry: 18, fill: '#C9A227' }));
+      flower.appendChild(bud);
+
+      const sway = el('g', { class: 'headSway' });
+      const { head, rings } = buildHead(cfg.seed * 17 + 5);
+      sway.appendChild(head);
+      flower.appendChild(sway);
+
+      plant.appendChild(flower);
+      return { plant, stem, leaves, flower, sway, head, rings, bud, calyx };
+    }
+
+    /* ── Latar ala Van Gogh (Starry Night) ── */
+    function swirlPath(cx, cy, r0, turns, dir) {
+      const steps = Math.round(turns * 28);
+      let d = '';
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const ang = dir * t * turns * 6.28318;
+        const rad = r0 * t;
+        d += (i ? ' L ' : 'M ') + (cx + Math.cos(ang) * rad).toFixed(1) + ' ' + (cy + Math.sin(ang) * rad).toFixed(1);
+      }
+      return d;
+    }
+    function wavePath(x0, y, len, amp, wl, ph) {
+      let d = 'M ' + x0.toFixed(1) + ' ' + y.toFixed(1);
+      const steps = 48;
+      for (let i = 1; i <= steps; i++) {
+        const x = x0 + len * i / steps;
+        const yy = y + Math.sin(ph * 6.28318 + (i / steps) * 6.28318 * (len / wl)) * amp;
+        d += ' L ' + x.toFixed(1) + ' ' + yy.toFixed(1);
+      }
+      return d;
+    }
+    function buildVanGogh() {
+      const r = rng(20240611);
+      const group = el('g', { id: 'vangogh' });
+
+      // dasar langit
+      group.appendChild(el('rect', { x: 0, y: 0, width: 1000, height: 1000, fill: 'url(#gSky)' }));
+
+      // arus kuas mengalir (flow-field) ala Van Gogh — sapuan pendek melengkung
+      const vortices = [
+        { x: 300, y: 250, s: 1, k: 1.0 },
+        { x: 690, y: 170, s: -1, k: 1.1 },
+        { x: 520, y: 360, s: 1, k: 0.85 },
+        { x: 120, y: 520, s: -1, k: 0.7 },
+        { x: 880, y: 520, s: 1, k: 0.7 },
+      ];
+      const flowAt = (x, y) => {
+        let vx = 0.55, vy = 0.06; // arus dasar ke kanan
+        for (const v of vortices) {
+          const dx = x - v.x, dy = y - v.y, dist = Math.hypot(dx, dy) + 1;
+          const w = v.k * 150 / (dist + 120);
+          vx += v.s * (-dy / dist) * w;
+          vy += v.s * (dx / dist) * w;
+        }
+        const m = Math.hypot(vx, vy) || 1;
+        return { x: vx / m, y: vy / m };
+      };
+      const brush = (x, y) => {
+        const steps = 7 + Math.floor(r() * 6);
+        const ds = 12 + r() * 10;
+        let px = x, py = y, d = 'M ' + px.toFixed(1) + ' ' + py.toFixed(1);
+        for (let i = 0; i < steps; i++) {
+          const f = flowAt(px, py); px += f.x * ds; py += f.y * ds;
+          d += ' L ' + px.toFixed(1) + ' ' + py.toFixed(1);
+        }
+        return d;
+      };
+      // semua sapuan dalam satu layer ber-blur (hemat, lebih halus)
+      const strokeLayer = el('g', { filter: 'url(#fSwirl)' });
+      const blues = ['#264E82', '#356193', '#5A86B8', '#9DC0DD', '#1A3E6E', '#3E5FA0', '#4B4E8C'];
+      for (let i = 0; i < 320; i++) {
+        const x = r() * 1000, y = Math.pow(r(), 1.5) * 560; // padat di atas, menipis ke bawah
+        const gold = r() < 0.13;
+        const col = gold ? (r() < 0.5 ? '#E9C76A' : '#F2DD9A') : blues[Math.floor(r() * blues.length)];
+        strokeLayer.appendChild(el('path', {
+          d: brush(x, y), fill: 'none', stroke: col,
+          'stroke-width': (2.5 + r() * 3.5).toFixed(1), 'stroke-linecap': 'round',
+          opacity: (gold ? 0.32 + r() * 0.32 : 0.24 + r() * 0.34).toFixed(2),
+        }));
+      }
+      group.appendChild(strokeLayer);
+
+      // pusaran besar
+      const spirals = [];
+      [[300, 250, 120, 2.4, 1], [690, 170, 150, 2.6, -1], [520, 360, 86, 2.1, 1]].forEach((s) => {
+        const g = el('g');
+        g.appendChild(el('path', { d: swirlPath(s[0], s[1], s[2], s[3], s[4]), fill: 'none', stroke: '#6FA0CF', 'stroke-width': 7, 'stroke-linecap': 'round', opacity: 0.5, filter: 'url(#fSwirl)' }));
+        g.appendChild(el('path', { d: swirlPath(s[0], s[1], s[2] - 8, s[3], s[4]), fill: 'none', stroke: '#F0D27A', 'stroke-width': 3.2, 'stroke-linecap': 'round', opacity: 0.62, filter: 'url(#fSwirl)' }));
+        group.appendChild(g);
+        spirals.push({ node: g, cx: s[0], cy: s[1], dir: s[4] });
+      });
+
+      // bulan
+      const moon = el('g');
+      moon.appendChild(el('circle', { cx: 858, cy: 120, r: 120, fill: 'url(#gMoon)' }));
+      moon.appendChild(el('circle', { cx: 858, cy: 120, r: 44, fill: '#F7E59A' }));
+      group.appendChild(moon);
+
+      // bintang berhalo
+      const stars = [];
+      for (let i = 0; i < 13; i++) {
+        const x = 60 + r() * 880, y = 30 + r() * 540, R = 5 + r() * 9;
+        const sg = el('g');
+        sg.appendChild(el('circle', { cx: x, cy: y, r: R * 3.1, fill: 'url(#gStar)' }));
+        sg.appendChild(el('circle', { cx: x, cy: y, r: R, fill: '#FFF6C8' }));
+        group.appendChild(sg);
+        stars.push(sg);
+      }
+
+      return { group, spirals, stars, strokeLayer };
+    }
+
+    function build() {
+      buildDefs();
+      const scene = el('g', { id: 'scene' });
+      const vg = buildVanGogh();
+      sky.appendChild(vg.group);   // langit di SVG terpisah → memenuhi seluruh layar
+      scene.appendChild(el('ellipse', { cx: 500, cy: 958, rx: 250, ry: 32, fill: '#05101f', opacity: 0.5, filter: 'url(#fBlur)' }));
+      const plantsLayer = el('g', { id: 'plants' });
+      scene.appendChild(plantsLayer);
+      stage.appendChild(scene);
+
+      const configs = [
+        { hx: 500, hy: 320, scale: 1.28, seed: 11 },
+        { hx: 348, hy: 392, scale: 1.02, seed: 23 },
+        { hx: 654, hy: 368, scale: 1.08, seed: 37 },
+        { hx: 430, hy: 492, scale: 0.84, seed: 51 },
+        { hx: 590, hy: 506, scale: 0.90, seed: 67 },
+      ];
+      const plants = configs
+        .map((c) => ({ c, built: buildPlant(c) }))
+        .sort((a, b) => a.c.hy - b.c.hy);
+      plants.forEach((p) => plantsLayer.appendChild(p.built.plant));
+      return { plants: plants.map((p) => p.built), plantsLayer, vg };
+    }
+
+    function animate(world) {
+      const caption = document.querySelector('.caption');
+      if (reduce) {
+        world.plants.forEach((p) => {
+          gsap.set(p.stem, { strokeDashoffset: 0 });
+          gsap.set(p.leaves, { scale: 1 });
+          gsap.set(p.head, { scale: 1 });
+          gsap.set(p.bud, { scale: 0, opacity: 0 });
+        });
+        if (caption) gsap.set(caption, { opacity: 1 });
+        return;
+      }
+      world.plants.forEach((p) => {
+        gsap.set(p.stem, { strokeDasharray: 1, strokeDashoffset: 1 });
+        gsap.set(p.leaves, { scale: 0, transformOrigin: '0% 50%' });
+        gsap.set(p.bud, { scale: 0, transformOrigin: '50% 50%' });
+        gsap.set(p.head, { scale: 0, transformOrigin: '50% 50%' });
+        gsap.set(p.rings, { scale: 0.3, transformOrigin: '50% 50%' });
+        gsap.set(p.calyx, { scale: 0.4, opacity: 0, transformOrigin: '50% 50%' });
+      });
+      if (caption) gsap.set(caption, { opacity: 0, y: 16 });
+
+      const order = world.plants
+        .map((p) => ({ p, hy: parseFloat(p.flower.getAttribute('transform').match(/translate\([^,]+,([^)]+)\)/)[1]) }))
+        .sort((a, b) => a.hy - b.hy);
+
+      const master = gsap.timeline({ defaults: { ease: 'power2.out' } });
+      order.forEach((o, idx) => {
+        const p = o.p;
+        const at = idx * 0.55;
+        master.to(p.stem, { strokeDashoffset: 0, duration: 1.1 }, at);
+        master.to(p.leaves, { scale: 1, duration: 0.6, stagger: 0.08, ease: 'back.out(1.7)' }, at + 0.7);
+        master.to(p.calyx, { scale: 1, opacity: 1, duration: 0.4 }, at + 0.95);
+        master.to(p.bud, { scale: 1, duration: 0.4, ease: 'back.out(2)' }, at + 1.0);
+        master.to(p.bud, { scale: 0, opacity: 0, duration: 0.5 }, at + 1.45);
+        master.to(p.head, { scale: 1, duration: 1.25, ease: 'elastic.out(0.7, 0.6)' }, at + 1.45);
+        master.to(p.rings, { scale: 1, duration: 0.95, stagger: 0.06, ease: 'power3.out' }, at + 1.45);
+      });
+      if (caption) master.to(caption, { opacity: 1, y: 0, duration: 1.4 }, '>-0.6');
+
+      world.plants.forEach((p, i) => {
+        const dly = 2.4 + i * 0.6;
+        gsap.to(p.sway, { rotation: 2.4, duration: 2.9 + i * 0.3, transformOrigin: '50% 92%', ease: 'sine.inOut', yoyo: true, repeat: -1, delay: dly });
+        gsap.to(p.head, { rotation: '+=1.6', duration: 4.2 + i * 0.4, transformOrigin: '50% 50%', ease: 'sine.inOut', yoyo: true, repeat: -1, delay: dly });
+        gsap.to(p.plant, { rotation: i % 2 ? 0.8 : -0.8, duration: 5 + i * 0.5, svgOrigin: `${BASE.x} ${BASE.y}`, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: dly });
+      });
+
+      // langit Van Gogh hidup: pusaran berputar pelan, bintang berkedip
+      if (world.vg) {
+        world.vg.spirals.forEach((s, i) => {
+          gsap.to(s.node, { rotation: s.dir * 360, duration: 80 + i * 26, svgOrigin: `${s.cx} ${s.cy}`, ease: 'none', repeat: -1 });
+        });
+        world.vg.stars.forEach((st) => {
+          gsap.to(st, { opacity: 0.4 + Math.random() * 0.25, duration: 1.3 + Math.random() * 1.7, yoyo: true, repeat: -1, ease: 'sine.inOut', delay: Math.random() * 2.5 });
+        });
+        // langit "bernapas" — sapuan kuas mengalir pelan
+        gsap.to(world.vg.strokeLayer, { rotation: 2.4, duration: 24, svgOrigin: '500 380', ease: 'sine.inOut', yoyo: true, repeat: -1 });
+      }
+
+      let raf = null;
+      window.addEventListener('mousemove', (e) => {
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          const px = (e.clientX / window.innerWidth - 0.5);
+          const py = (e.clientY / window.innerHeight - 0.5);
+          gsap.to(world.plantsLayer, { x: px * 26, y: py * 16, duration: 0.9, ease: 'power2.out' });
+          if (world.vg) gsap.to(world.vg.group, { x: -px * 10, y: -py * 6, duration: 1.1, ease: 'power2.out' });
+          raf = null;
+        });
+      });
+    }
+
+    // fallback: pastikan bunga tetap terlihat walau animasi gagal/GSAP absen
+    function revealStatic(world) {
+      const cap = document.querySelector('.caption');
+      if (window.gsap) {
+        world.plants.forEach((p) => {
+          gsap.set(p.stem, { strokeDashoffset: 0 });
+          gsap.set(p.leaves, { scale: 1 });
+          gsap.set([p.head, p.calyx], { scale: 1, opacity: 1 });
+          gsap.set(p.rings, { scale: 1 });
+          gsap.set(p.bud, { scale: 0, opacity: 0 });
+        });
+        gsap.set(cap, { opacity: 1, y: 0 });
+      } else {
+        if (cap) cap.style.opacity = '1';
+        world.plants.forEach((p) => { p.bud.style.display = 'none'; });
+      }
+    }
+
+    try {
+      const world = build();
+      if (window.gsap) {
+        try { animate(world); }
+        catch (err) { revealStatic(world); showMsg('Animasi gagal: ' + err.message); }
+      } else {
+        revealStatic(world);
+        showMsg('GSAP tidak termuat (cek koneksi internet). Bunga tampil statis.');
+      }
+    } catch (err) {
+      showMsg('Gagal membangun bunga: ' + err.message);
+    }
+  </script>
+</body>
+
+</html>
